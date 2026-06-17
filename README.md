@@ -2,6 +2,8 @@
 
 Ruby gem and CLI for sending Feishu app notifications. It supports plain text messages, custom interactive cards, existing CardKit card IDs, and existing card template IDs.
 
+Repository: https://github.com/Youngv/feishu-notifier-ruby
+
 ## Features
 
 - Sends messages through Feishu `im/v1/messages`.

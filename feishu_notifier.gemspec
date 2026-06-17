@@ -6,6 +6,7 @@ Gem::Specification.new do |spec|
   spec.authors = ["Victor Yang"]
   spec.summary = "Send Feishu text and card notifications from Ruby."
   spec.description = "A small Ruby client and CLI for sending Feishu app notifications with text and custom card levels."
+  spec.homepage = "https://github.com/Youngv/feishu-notifier-ruby"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 
