@@ -1,0 +1,22 @@
+PATH
+  remote: .
+  specs:
+    feishu_notifier (0.1.1)
+
+GEM
+  remote: https://rubygems.org/
+  specs:
+    minitest (5.27.0)
+    rake (13.4.2)
+
+PLATFORMS
+  ruby
+  x86_64-linux
+
+DEPENDENCIES
+  feishu_notifier!
+  minitest (~> 5.25)
+  rake (~> 13.2)
+
+BUNDLED WITH
+   2.7.2

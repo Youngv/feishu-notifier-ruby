@@ -1,0 +1,87 @@
+#!/usr/bin/env ruby
+
+require "json"
+require "optparse"
+
+begin
+  require "feishu_notifier"
+rescue LoadError
+  require_relative "../lib/feishu_notifier"
+end
+
+options = {
+  config: ENV.fetch("FEISHU_CONFIG", ".env"),
+  dry_run: false,
+  message_type: nil,
+  level: "info"
+}
+
+parser = OptionParser.new do |opts|
+  opts.banner = "Usage: feishu-notifier --text MESSAGE | --card-id CARD_ID | --template-id TEMPLATE_ID [options]"
+
+  opts.on("-t", "--text MESSAGE", "Text message to send") { |value| options[:text] = value }
+  opts.on("--card", "Send an interactive card built from --text") { options[:message_type] = "interactive" }
+  opts.on("--level LEVEL", "Card level: info, debug, or error") do |value|
+    options[:level] = value
+    options[:message_type] = "interactive"
+  end
+  opts.on("--card-id CARD_ID", "Send an existing Feishu CardKit card") do |value|
+    options[:card_id] = value
+    options[:message_type] = "interactive"
+  end
+  opts.on("--template-id TEMPLATE_ID", "Send an existing Feishu card template") do |value|
+    options[:template_id] = value
+    options[:message_type] = "interactive"
+  end
+  opts.on("--title TITLE", "Card title when using --card") { |value| options[:title] = value }
+  opts.on("-u", "--user-id USER_ID", "Override FEISHU_USER_ID") { |value| options[:user_id] = value }
+  opts.on("-c", "--config PATH", "Load environment variables from PATH") { |value| options[:config] = value }
+  opts.on("--dry-run", "Print request summary without calling Feishu") { options[:dry_run] = true }
+  opts.on("-h", "--help", "Print help") do
+    puts opts
+    exit
+  end
+end
+
+parser.parse!
+
+card_id = options[:card_id].to_s.strip
+template_id = options[:template_id].to_s.strip
+message = options[:text].to_s.strip
+options[:message_type] ||= "text"
+abort parser.to_s if card_id.empty? && template_id.empty? && message.empty?
+
+FeishuNotifier::EnvFile.load(options[:config])
+ENV["FEISHU_USER_ID"] = options[:user_id] if options[:user_id]
+
+config = FeishuNotifier::Config.from_env
+content = if !card_id.empty?
+            FeishuNotifier::Card.by_id(card_id)
+          elsif !template_id.empty?
+            FeishuNotifier::Card.template(template_id)
+          elsif options[:message_type] == "interactive"
+            FeishuNotifier::Card.custom(title: options[:title], text: message, level: options[:level])
+          else
+            { text: message }
+          end
+
+if options[:dry_run]
+  puts JSON.pretty_generate(
+    {
+      app_id: config.app_id,
+      user_id: config.user_id,
+      endpoint: "#{config.base_url}/open-apis/im/v1/messages?receive_id_type=user_id",
+      msg_type: options[:message_type],
+      content: content
+    }
+  )
+  exit
+end
+
+client = FeishuNotifier::Client.new(config: config)
+if options[:message_type] == "interactive"
+  client.send_card(content)
+else
+  client.send_text(message)
+end
+puts "#{options[:message_type]} message sent to #{config.user_id}"
