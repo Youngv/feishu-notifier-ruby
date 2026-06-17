@@ -53,6 +53,20 @@ Run tests:
 bundle exec rake test
 ```
 
+## Install
+
+Install from RubyGems:
+
+```bash
+gem install feishu_notifier
+```
+
+Then run:
+
+```bash
+feishu-notifier --config /path/to/.env --level info --text "Hello from Ruby"
+```
+
 ## CLI Usage
 
 Run from this repository:
@@ -149,7 +163,7 @@ Send plain text:
 client.send_text("Hello from Ruby")
 ```
 
-## Build and Install
+## Build Locally
 
 Build the gem:
 
